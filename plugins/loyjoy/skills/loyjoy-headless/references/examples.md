@@ -2,7 +2,7 @@
 
 Every pattern below shows the same underlying shape: locate the element, then change exactly that element with the narrowest tool that fits. The full-XML path appears once, at the end, for the one case where nothing narrower works.
 
-All calls carry the `tenant_id` confirmed with `list_tenants` at the start of the task; it is left out below for brevity. Request bodies go into the argument `body`, responses arrive in `data`.
+All calls carry the `tenant_id` confirmed with `list_tenants` at the start of the task; it is left out below for brevity. Request bodies go into the argument `body`, responses arrive in `data`. A tool that is not in your tool list is called through `call_tool_read_only` or `call_tool` with the same arguments, e.g. `call_tool(name="flow_element_add_post", arguments={"tenant_id":..., "bpmn_process_id":..., "body":{...}})`; see "Tools that are not in your tool list" in SKILL.md.
 
 
 ## Change an AI agent instruction

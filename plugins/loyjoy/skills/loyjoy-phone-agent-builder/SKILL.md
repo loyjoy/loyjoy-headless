@@ -89,7 +89,7 @@ A tenant may contain a prototype or demo copy while the productive agent lives i
 
 Before the first connected write, load the `loyjoy-headless` skill of this plugin and follow its rules for tenant selection, targeted reads, staging writes, write verification, model checking, diff review, and publishing. This skill adds the phone-specific decisions; it does not replace the headless safety workflow.
 
-Every tool takes the confirmed `tenant_id`; request bodies go into the argument `body`.
+Every tool takes the confirmed `tenant_id`; request bodies go into the argument `body`. Tools that are not in your tool list, e.g. `bpmn_processes_post`, `flow_element_add_post`, `i18n_by_key_put`, or `instruction_sub_types_get`, are called through `call_tool` or `call_tool_read_only` as described in the `loyjoy-headless` skill.
 
 1. `list_tenants` and `bpmn_processes_get` — confirm the tenant and resolve an existing agent by name. Never guess IDs.
 2. `bpmn_process_xml_grep_get` and `bpmn_process_element_get` — read the smallest relevant XML fragments: the custom instruction, the configured tools, and the model configuration. Use `bpmn_process_xml_get` (full XML) only when the whole structure is genuinely needed.
