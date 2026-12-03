@@ -56,6 +56,7 @@ Writes on a staging process go through server-side guards. Use them deliberately
 3. **Protected attributes** are rejected: `id`, `loyjoy:id-src`, `loyjoy:createdAt`, `loyjoy:updatedAt`, `loyjoy:updatedBy`, `loyjoy:version`, `loyjoy:versionComment`, `loyjoy:versionCreatedBy`, `loyjoy:versionIsProd`, `loyjoy:locked`, and every attribute ending in `Aes`. `bpmn_process_xml_put` rejects changes to them as well.
 4. **Locked processes** ("centrally managed by LoyJoy Customer Success Management") cannot be written. They can still be read.
 5. **Publishing** is refused with `HTTP 409` while the model check reports issues of severity CRITICAL or higher. There is no override through MCP: fix the issues, or tell the user to publish from the Manager UI.
+6. **XSD delta check:** a write is rejected with `HTTP 400` "not XSD-valid" only for XSD violations it would add. Violations the stored process already has (legacy attributes, schema gaps) never block a write. Fix the violations listed in the error, which are your own; never remove attributes you did not intend to change to make a write pass.
 
 
 ## Check for unpublished staged changes before editing
@@ -209,7 +210,7 @@ Before following these steps, answer one question: which specific narrow tool fa
 
 ## Verify every write
 
-The server does **not** reject or drop invented attribute names. The XSD allows foreign attributes (`xs:anyAttribute processContents="lax"`) and the BPMN deserializer copies every attribute verbatim, because older processes carry legacy attributes that must survive. A misspelled name like `loyjoy:random_enable` (correct: `loyjoy:randomEnable`) or `loyjoy:dtStart` (correct: `loyjoy:dtstart`) is stored as written and only surfaces at runtime, when the agent ignores it. No server-side check catches this, including the XML round trip.
+The server does **not** reliably reject invented attribute names. The XSD allows foreign attributes on every element except `<process>` (`xs:anyAttribute processContents="lax"`), and the BPMN deserializer copies every attribute verbatim, because older processes carry legacy attributes that must survive. A misspelled name like `loyjoy:random_enable` (correct: `loyjoy:randomEnable`) or `loyjoy:dtStart` (correct: `loyjoy:dtstart`) is stored as written and only surfaces at runtime, when the agent ignores it. Outside `<process>`, no server-side check catches this, including the XML round trip.
 
 The protection against wrong attribute names is therefore on your side:
 
