@@ -1,6 +1,6 @@
 ---
 name: loyjoy-headless
-description: Inspect, edit, compare, and publish LoyJoy agent configurations through the LoyJoy Manager MCP server. Use this skill whenever a LoyJoy agent, process, module, or BPMN process XML is involved in any way, including changing an instruction or prompt, adding or removing a module or subprocess, adjusting knowledge configuration, tools, widget or branding settings, locales, comparing staging against production, or publishing an agent. Trigger it on German phrasing too, such as "Agent anpassen", "Prozess ändern", "Modul hinzufügen", "Instruction umschreiben", "Staging veröffentlichen", "Template ansehen", or a bare process id or agent name plus a change request. Use it even when the user only wants to look at an agent, and even when the request sounds like a one-line tweak, because the tool choice and the tenant check matter more than the size of the change.
+description: Inspect, edit, compare, and publish LoyJoy agent configurations through the LoyJoy Manager MCP server. Use this skill whenever a LoyJoy agent, process, module, or BPMN process XML is involved in any way, including changing an instruction or prompt, adding or removing a module or subprocess, adjusting knowledge configuration, tools, AI agent skills, widget or branding settings, locales, comparing staging against production, or publishing an agent. Trigger it on German phrasing too, such as "Agent anpassen", "Prozess ändern", "Modul hinzufügen", "Instruction umschreiben", "Staging veröffentlichen", "Template ansehen", or a bare process id or agent name plus a change request. Use it even when the user only wants to look at an agent, and even when the request sounds like a one-line tweak, because the tool choice and the tenant check matter more than the size of the change.
 ---
 
 # Manage LoyJoy agents through MCP
@@ -22,7 +22,7 @@ The LoyJoy Manager MCP server (`/mcp`) derives its tools from the REST API of th
 
 ### Tools that are not in your tool list
 
-The server lists only a core set of tools for finding, reading, editing, checking, and publishing a process, plus `list_tenants` and four discovery tools. Every other operation this skill names, for example `bpmn_processes_post`, `flow_element_add_post`, `i18n_by_key_put`, `templates_get`, `bpmn_process_element_move_post`, `bpmn_process_xml_get`, or `instruction_sub_types_get`, is reached through the discovery tools:
+The server lists only a core set of tools for finding, reading, editing, checking, and publishing a process, plus `list_tenants` and four discovery tools. Every other operation this skill names, for example `bpmn_processes_post`, `flow_element_add_post`, `i18n_by_key_put`, `templates_get`, `bpmn_process_element_move_post`, `bpmn_process_xml_get`, `instruction_sub_types_get`, or the skill tools (`skills_get`, `skills_post`, `skills_library_get`, ...), is reached through the discovery tools:
 
 1. `search_tools(query, limit?)` finds tools by English keywords (`"knowledge source"`, `"quiz question create"`) and returns `name`, `description`, and `read_only`. Skip it when this skill already names the tool.
 2. `describe_tools(names=[...])` returns the `input_schema` of up to ten tools. Call it once per tool before its first use in a task; the schema names every parameter exactly, including `tenant_id` and `body`.
@@ -30,7 +30,7 @@ The server lists only a core set of tools for finding, reading, editing, checkin
 
 Read every call in this skill and its references that way: call a named tool directly when it is in your tool list, otherwise through `call_tool_read_only` or `call_tool`. A tool missing from the tool list is not unavailable; describe or search it before concluding that. A client configured with `/mcp?tools=all` lists every tool and has no discovery tools; call the tools directly there.
 
-The server exposes an **allowlist**: only the operations this skill needs (processes, process elements, process XML and schema, i18n, model check, version diff, publish, templates, search, home views, process analytics, single-message evaluation, standard instruction texts via `instruction_sub_types_get`) plus `list_tenants`. Tenant administration, users and roles, API tokens, billing, bulk deletions, deleting whole processes, secrets, live messages, and end-customer exports are deliberately not available. `search_tools` does not find them either. If a request needs one of them, do not look for a workaround; tell the user to do it in the Manager UI.
+The server exposes an **allowlist**: only the operations this skill needs (processes, process elements, process XML and schema, i18n, model check, version diff, publish, templates, search, home views, process analytics, single-message evaluation, standard instruction texts via `instruction_sub_types_get`, AI agent skills and the LoyJoy skill library) plus `list_tenants`. Tenant administration, users and roles, API tokens, billing, bulk deletions, deleting whole processes, secrets, live messages, and end-customer exports are deliberately not available. `search_tools` does not find them either. If a request needs one of them, do not look for a workaround; tell the user to do it in the Manager UI.
 
 Via MCP, an `OWNER` acts as `EDITOR`: the server passes `OWNER` on as `EDITOR`, and `list_tenants` shows the reduced roles. Every tool of this skill works with `EDITOR`. Access is enforced by each operation: an `HTTP 403` means the login lacks the role for that operation (`EDITOR`, `PROCESSES_EDITOR`, `PROCESSES_VIEWER`, `ANALYTICS_VIEWER`, `REVISION`, ...). Do not work around it with a broader tool; report it and ask the user to check the role of the login, so they can decide whether to grant the role or run the task with a different account.
 
@@ -123,9 +123,17 @@ Templates are read-only scaffolds that show how a use case is expressed in BPMN 
 4. Fill the agent branding from the user's prompt whenever it is clear enough (for example brand name, tone, colors, greeting style, or similar brand cues). If the prompt does not contain enough information to choose sensible branding, ask the user for the missing branding details before configuring it.
 
 
+For the content and structure of a new agent, load the builder skill of its channel before the first write: `loyjoy-chat-agent-builder` for chat agents (process structure, decision gateway, flows without a button in the free space, custom chat prompt) and `loyjoy-phone-agent-builder` for phone agents.
+
+
 ## Make customer-facing chat agents attractive
 
 Before creating a customer-facing chat agent or prototype, and whenever the user asks to make an agent look better, read [references/chat-ux.md](references/chat-ux.md). It lists the branding defaults, question types, product card settings, comparison pattern and visual check that turn a form-like chat into a calm, app-like experience.
+
+
+## Add skills to an AI agent
+
+An AI agent module can carry skills: instruction packets the model loads only when a conversation needs them, either referenced from the LoyJoy skill library or written as custom skills. Before adding, changing, or removing a skill, and before writing a long use case into an instruction, read [references/agent-skills.md](references/agent-skills.md). Check the LoyJoy library (`skills_library_get`) and the tenant's other agents (`skills_tenant_get`) before writing a custom skill. The skill writes have no `dry_run`; read every skill back with `skill_get`.
 
 
 ## Inspect an agent

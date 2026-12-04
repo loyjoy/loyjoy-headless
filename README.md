@@ -7,8 +7,9 @@
 ## What you can do with LoyJoy Skills
 
 1. **Manage your LoyJoy AI Agents in natural language** — Create, inspect, edit, compare, and publish agent configurations yourself, without touching the visual editor and without a development ticket.
-2. **Build and debug phone agents** — create telephony-ready AI Agents, write and iterate custom voice prompts, and turn feedback from real test calls into concrete prompt changes.
-3. **Work safely** — the skills enforce LoyJoy best practices: tenant confirmation before every change, staging-vs-production diffs before edits, and minimal, semantic edits instead of risky full-document rewrites. Automated changes stay traceable and auditable.
+2. **Build chat agents by best practice** — start options as a decision gateway, flows the AI agent starts on demand, lean custom prompts, and reusable AI agent skills.
+3. **Build and debug phone agents** — create telephony-ready AI Agents, write and iterate custom voice prompts, move use cases into skills, and turn feedback from real test calls into concrete prompt changes.
+4. **Work safely** — the skills enforce LoyJoy best practices: tenant confirmation before every change, staging-vs-production diffs before edits, and minimal, semantic edits instead of risky full-document rewrites. Automated changes stay traceable and auditable.
 
 ## Skills in this repository
 
@@ -16,8 +17,9 @@ All skills ship in one plugin, [`loyjoy`](plugins/loyjoy), together with the pre
 
 | Skill | What it does |
 |---|---|
-| [`loyjoy-headless`](plugins/loyjoy/skills/loyjoy-headless) | Inspect, edit, compare, and publish LoyJoy agent configurations through the LoyJoy Manager MCP server. Covers instructions and prompts, modules and subprocesses, knowledge configuration, tools, branding, locales, and publishing workflows. |
-| [`loyjoy-phone-agent-builder`](plugins/loyjoy/skills/loyjoy-phone-agent-builder) | Create, configure, iterate, and debug LoyJoy phone agents and their custom voice prompts. Covers the standard-plus-custom prompt architecture, voice-specific patterns (spoken numbers, digit confirmation, transfer with consent), and debugging from real test calls. |
+| [`loyjoy-headless`](plugins/loyjoy/skills/loyjoy-headless) | Inspect, edit, compare, and publish LoyJoy agent configurations through the LoyJoy Manager MCP server. Covers instructions and prompts, modules and subprocesses, knowledge configuration, tools, AI agent skills, branding, locales, and publishing workflows. |
+| [`loyjoy-chat-agent-builder`](plugins/loyjoy/skills/loyjoy-chat-agent-builder) | Build, restructure, and review LoyJoy chat agents by LoyJoy best practice. Covers process structure (welcome, decision gateway, message start event, AI agent, flows outside the button flow), jump tools, AI agent skills, custom chat prompts, knowledge setup, and testing. |
+| [`loyjoy-phone-agent-builder`](plugins/loyjoy/skills/loyjoy-phone-agent-builder) | Create, configure, iterate, and debug LoyJoy phone agents, their custom voice prompts, and their skills. Covers the standard-plus-custom-plus-skills architecture, voice-specific patterns (spoken numbers, digit confirmation, transfer with consent), and debugging from real test calls. |
 
 More skills are on the way, including analytics reporting, presentation and infographic generation from LoyJoy data, and knowledge management.
 
