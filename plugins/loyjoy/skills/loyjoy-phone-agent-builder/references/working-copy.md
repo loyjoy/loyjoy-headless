@@ -11,6 +11,7 @@ Reprinting the full custom block in the chat on every iteration wastes the conve
 - Session-local directory, scratch only: `<session-workdir>/.loyjoy-work/<tenant>-<agent>/`. Never committed, never published, never shipped as-is.
 - `custom.txt` — the current custom block. Connected mode: from `bpmn_process_xml_grep_get`. Advisory mode: from the user-provided text.
 - `standard.txt` — the LoyJoy standard voice prompt from `instruction_sub_types_get`, as the checker reference (see Den Standard-Prompt lesen, nicht danach fragen in `SKILL.md`). Advisory mode without the standard text: omit it.
+- `skills/<name>.md` — one file per custom skill of the agent, first line `description: …`, body below; `skills/library/<name>.md` for referenced LoyJoy library skills, as checker reference only. Connected mode: from `skills_get` and `skills_library_get`. Custom skill bodies follow the same iteration loop and handover as `custom.txt`; write them with `skills_post` or `skill_put` and read them back with `skill_get`.
 - Materialize them before the first draft or edit (Order of operations in `SKILL.md`).
 
 ## Iteration loop

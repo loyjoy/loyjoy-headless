@@ -98,10 +98,25 @@ A phone agent is a process with two hard invariants: `loyjoy:type="phone_agent"`
 5. `bpmn_process_element_get(process_id, element_id=<ai-agent-subprocess-id>)` to confirm the module before adding its children.
 6. Resolve `InstructionAttributesGroup` and the relevant `InstructionTypeEnum` entry from the schema. Create the custom instruction with `bpmn_process_elements_post(process_id, body={"parent_id":<ai-agent-subprocess-id>,"element_type":"instruction","initial_attrs":{"type":"custom","text":"<instruction>"}})`, previewed with `dry_run` first. Consult the loyjoy-phone-agent-builder skill for the actual prompt content.
 7. Add every required AI tool with `bpmn_process_elements_post(body={..., "element_type":"tool", ...})`, using the schema and a matching template to resolve its attributes and any nested mappings. Preview every tool or mapping write with `dry_run`.
-8. Configure branding and other scalar settings with `bpmn_process_element_attributes_patch`. For every localized text, call `i18n_by_key_put` with its correct template-derived key `<slot>/<parent-id>` once per configured locale and read the parent with `bpmn_process_element_get` afterwards.
-9. Grep for `AI_AGENT_SUBPROCESS` and confirm that exactly one exists. Then call `issues_summary_by_bpmn_process_get(id=process_id)` once for the completed agent, inspect `LOCALE_NOT_MAINTAINED` issues, and follow with `bpmn_processes_versions_diff_get(bpmn_process_id=process_id)` (expect `HTTP 404`: a fresh phone agent has no `prod` version yet). Report the process id, AI agent subprocess id, created instruction/tool/i18n ids, locale-related and other model-checking issues, and that the changes are staged only.
+8. Add the skills the use cases need with `skills_post(bpmn_process_id=process_id, parent_id=<ai-agent-subprocess-id>, body={...})`: LoyJoy library references first, custom skills only where no library or tenant skill fits (see "Add a skill to an AI agent" below). Read each back with `skill_get`.
+9. Configure branding and other scalar settings with `bpmn_process_element_attributes_patch`. For every localized text, call `i18n_by_key_put` with its correct template-derived key `<slot>/<parent-id>` once per configured locale and read the parent with `bpmn_process_element_get` afterwards.
+10. Grep for `AI_AGENT_SUBPROCESS` and confirm that exactly one exists. Then call `issues_summary_by_bpmn_process_get(id=process_id)` once for the completed agent, inspect `LOCALE_NOT_MAINTAINED` issues, and follow with `bpmn_processes_versions_diff_get(bpmn_process_id=process_id)` (expect `HTTP 404`: a fresh phone agent has no `prod` version yet). Report the process id, AI agent subprocess id, created instruction/tool/i18n ids, locale-related and other model-checking issues, and that the changes are staged only.
 
 Do not add a second `AI_AGENT_SUBPROCESS`. If one already exists (either because the server seeded one between your writes or because you accidentally added it twice), the singleton invariant is violated and the assure service will not repair it — remove the extra one with `bpmn_process_element_delete`. Grep for `AI_AGENT_SUBPROCESS` after the add if you are not sure.
+
+
+## Add a skill to an AI agent
+
+User request: "Der Agent soll auch Terminanfragen aufnehmen."
+
+1. `bpmn_process_xml_grep_get(id=process_id, grep="AI_AGENT_SUBPROCESS", context=0)` for the AI agent subprocess id, then `skills_get(bpmn_process_id=process_id, parent_id=<ai-agent-subprocess-id>)` for the skills it already has.
+2. `skills_library_get(industry=...)` and, without filter, the `standard` skills. Read the descriptions; open the body of every candidate.
+3. If a library skill fits: `skills_post(bpmn_process_id=process_id, parent_id=<ai-agent-subprocess-id>, body={"skill_source":"loyjoy","name":"appointment-request"})`. Do not copy its body anywhere.
+4. Otherwise `skills_tenant_get(bpmn_process_id=process_id)`; copy a fitting skill of another agent with `skills_post(..., body={"skill_source":"custom","name":...,"description":...,"body":...})` and say that the copy does not follow later edits of the original.
+5. Only then write a custom skill along `references/agent-skills.md`, after the user approved name, description, and body.
+6. `skill_get` on the returned id: compare name, description, body, and source.
+7. Put the tenant parameters the skill reads (mailbox, opening hours, field set) into the custom instruction, and configure every tool the skill names (for example `mail`).
+8. `issues_summary_by_bpmn_process_get(id=process_id)` and `bpmn_processes_versions_diff_get(bpmn_process_id=process_id)`; report the skill as staged.
 
 
 ## Reorder or re-parent instead of rewriting

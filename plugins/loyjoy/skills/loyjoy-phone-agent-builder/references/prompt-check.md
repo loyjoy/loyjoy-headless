@@ -4,7 +4,8 @@ Reference for `loyjoy-phone-agent-builder`. The plugin ships no executable code.
 
 ## Interface
 
-- Input: the custom block file (`custom.txt`), optionally the standard file (`standard.txt`), and a budget: `single`, `service` (default), `complex`, or a number `N` (target `N`, ceiling `N × 1.4`).
+- Input: the custom block file (`custom.txt`), optionally the standard file (`standard.txt`), optionally a skills folder (`--skills skills/`: one `<name>.md` per custom skill with the description in the first line as `description: …` and the body below; library skill bodies in the subfolder `library/`), a budget: `single`, `service` (default), `complex`, or a number `N` (target `N`, ceiling `N × 1.4`), and a channel: `--channel phone` (default) or `--channel chat`.
+- `--channel chat` skips the voice-only checks `tools` (eagerness classes), `format` (markdown is allowed in chat; emoji and pseudocode stay checked), `primitives`, and `variety`. The chat agent builder uses this mode.
 - Output: one line per finding, `[LEVEL] check message`, sorted ERROR, WARN, INFO, then by check; then `<n> Fehler, <m> Warnungen.` Messages are German and name the line number and the section.
 - Exit code 1 when at least one ERROR exists, otherwise 0.
 
@@ -51,6 +52,13 @@ Reference for `loyjoy-phone-agent-builder`. The plugin ships no executable code.
 | `flow` | A section with at least 3 bullet lines, no numbered line, and at least 3 state verbs (word starting with `frag`, `erfass`, `lies vor`, `wiederhol`, `bestätig`, `bestaetig`, `notier`, `prüf`, `pruef`, `warte`, `übernimm`, `uebernimm`, `sende`, `leite`) | ERROR |
 | `variety` | Sample phrases (`beispielformulierung`, `sample phrase`, `beispielsätze`) without an anti-lock-in line (`variiere`, `wiederhole kein`, `vary`, `nicht wörtlich`) | ERROR |
 | | No anti-lock-in line at all | WARN |
+| `skills` | Only with a skills folder; otherwise one INFO that the check was skipped. A skill name (file stem) that is not 1 to 64 characters of `a-z0-9-`, starts or ends with `-`, or contains `--` | ERROR |
+| | A description longer than 1,024 characters, or missing | ERROR |
+| | A description without a "do not use" or "nicht verwenden" part | WARN |
+| | A custom skill body over 1,200 tokens (WARN) or over 2,000 tokens (ERROR) | WARN / ERROR |
+| | A sentence of a custom skill body with Jaccard ≥ 0.6 to a sentence of the custom block, the standard, a library skill, or another custom skill | ERROR |
+| | Run `duplicate`, `crossref`, `flow`, and `format` (per channel) on every custom skill body as well, reporting the file name instead of the section | as above |
+| | The sum of all description tokens (characters / 3.0), counted on top of the custom block for the per-turn total | INFO |
 
 ## Topic terms
 
